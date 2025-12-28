@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Job Portal{% endblock %}</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<style>
+body {
+  margin: 0;
+  padding: 0;
+}
+
+h2, p {
+  margin: 10px;
+}
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #333333;
+}
+
+ul li {
+  float: left;
+}
+
+ul li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+ul li a:hover {
+  background-color: #111111;
+}
+</style>
+
+<header class="navbar">
+    <div class="logo">Job<span>Portal</span></div>
+    <nav>
+        <ul>
+            <li><a href="{% url 'browsejob' %}">Browse Jobs</a></li>
+            <li><a href="{% url 'profile' %}">Profile</a></li>
+
+            {% if user.is_authenticated %}
+                <li><a class="btn logout" href="{% url 'logoutpage' %}">Logout</a></li>
+            {% else %}
+                <li><a class="btn login" href="{% url 'login' %}">Login</a></li>
+                <li><a class="btn signup" href="{% url 'signup' %}">Sign Up</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</header>
+
+<main class="container">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer class="footer">
+    <p>© 2025 Job Portal | Built with Django</p>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

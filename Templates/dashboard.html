@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+    <h1>Dashboard</h1>
+    {% if user.user_type == 'recruiter' %}
+        <h2>Your Job Postings</h2>
+        <ul>
+            {% for job in jobs %}
+                <li>{{ job.title }} - {{ job.category }}</li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'job_post' %}">Post New Job</a>
+    {% else %}
+        <h2>Matched Jobs</h2>
+        <ul>
+            {% for job in matched_jobs %}
+                <li>{{ job.title }} - {{ job.category }} <a href="{% url 'job_apply' job.id %}">Apply</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>
