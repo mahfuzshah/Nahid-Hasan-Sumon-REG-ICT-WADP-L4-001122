@@ -1,82 +1,210 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Job Portal{% endblock %}</title>
-
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-
-    <!-- Main CSS -->
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-    {% block head %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #333333;
+            line-height: 1.6;
+        }
+        .navbar {
+            background-color: #007bff;
+            border: none;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: #ffffff !important;
+            font-size: 1.5rem;
+        }
+        .nav-link {
+            color: #ffffff !important;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .alert {
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+        }
+        .btn-outline-primary {
+            border-radius: 4px;
+            color: #007bff;
+            border-color: #007bff;
+            padding: 0.5rem 1rem;
+        }
+        .hero-section {
+            background-color: #007bff;
+            color: white;
+            padding: 3rem 0;
+        }
+        .feature-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #007bff;
+        }
+        .latest-jobs-section {
+            background: #f8f9fa;
+            padding: 3rem 0;
+        }
+        footer {
+            background: #343a40;
+            color: #ffffff;
+            padding: 2rem 0 1rem;
+        }
+        footer h5 {
+            color: #ffffff;
+        }
+        footer a {
+            color: #cccccc;
+            text-decoration: none;
+        }
+        @media (max-width: 768px) {
+            .navbar-nav {
+                text-align: center;
+                margin-top: 1rem;
+            }
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+            .mobile-search {
+                margin-top: 1rem;
+                padding: 0.5rem;
+            }
+            .mobile-search .form-control {
+                margin-bottom: 0.5rem;
+            }
+            .hero-section {
+                padding: 2rem 0;
+            }
+            .feature-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
 </head>
 <body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">Job Portal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Desktop Navigation (Hidden on mobile) -->
+                <div class="navbar-nav me-auto d-none d-lg-flex">
+                    <a class="nav-link" href="{% url 'all_jobs' %}">All Jobs</a>
+                    {% if user.is_authenticated %}
+                        <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                    {% endif %}
+                </div>
 
-<style>
-body {
-  margin: 0;
-  padding: 0;
-}
+                <!-- Desktop Search and Auth (Hidden on mobile) -->
+                <div class="navbar-nav ms-auto d-none d-lg-flex">
+                    <form class="d-flex me-3" method="GET" action="{% url 'search_jobs' %}">
+                        <input class="form-control me-2" type="search" name="q" placeholder="Search jobs..." aria-label="Search" value="{{ request.GET.q }}">
+                        <button class="btn btn-outline-primary" type="submit">Search</button>
+                    </form>
+                    {% if user.is_authenticated %}
+                        <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        <a class="nav-link" href="{% url 'register' %}">Register</a>
+                    {% endif %}
+                </div>
 
-h2, p {
-  margin: 10px;
-}
-
-ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background-color: #333333;
-}
-
-ul li {
-  float: left;
-}
-
-ul li a {
-  display: block;
-  color: white;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-}
-
-ul li a:hover {
-  background-color: #111111;
-}
-</style>
-
-<header class="navbar">
-    <div class="logo">Job<span>Portal</span></div>
-    <nav>
-        <ul>
-            <li><a href="{% url 'browsejob' %}">Browse Jobs</a></li>
-            <li><a href="{% url 'profile' %}">Profile</a></li>
-
-            {% if user.is_authenticated %}
-                <li><a class="btn logout" href="{% url 'logoutpage' %}">Logout</a></li>
-            {% else %}
-                <li><a class="btn login" href="{% url 'login' %}">Login</a></li>
-                <li><a class="btn signup" href="{% url 'signup' %}">Sign Up</a></li>
-            {% endif %}
-        </ul>
+                <!-- Mobile Navigation Menu (Visible only on mobile) -->
+                <div class="d-lg-none mobile-menu w-100">
+                    <div class="navbar-nav text-center">
+                        <a class="nav-link" href="{% url 'all_jobs' %}">All Jobs</a>
+                        {% if user.is_authenticated %}
+                            <a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a>
+                        {% endif %}
+                    </div>
+                    <div class="mobile-search mt-3">
+                        <form class="d-flex flex-column" method="GET" action="{% url 'search_jobs' %}">
+                            <input class="form-control mb-2" type="search" name="q" placeholder="Search jobs..." aria-label="Search" value="{{ request.GET.q }}">
+                            <button class="btn btn-outline-primary" type="submit">Search</button>
+                        </form>
+                        <div class="mt-3 text-center">
+                            {% if user.is_authenticated %}
+                                <a class="nav-link d-block" href="{% url 'logout' %}">Logout</a>
+                            {% else %}
+                                <a class="nav-link d-block" href="{% url 'login' %}">Login</a>
+                                <a class="nav-link d-block" href="{% url 'register' %}">Register</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </nav>
-</header>
 
-<main class="container">
-    {% block content %}
-    {% endblock %}
-</main>
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
 
-<footer class="footer">
-    <p>© 2025 Job Portal | Built with Django</p>
-</footer>
+        {% block content %}{% endblock %}
+    </div>
 
-{% block scripts %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
+<!-- Footer -->
+<footer class="bg-dark text-light mt-5 py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Job Portal</h5>
+                <p>Connecting talent with opportunity. Find your dream job or discover the perfect candidate.</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'home' %}" class="text-light">Home</a></li>
+                    <li><a href="{% url 'all_jobs' %}" class="text-light">All Jobs</a></li>
+                    <li><a href="{% url 'search_jobs' %}" class="text-light">Search Jobs</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard' %}" class="text-light">Dashboard</a></li>
+                    {% else %}
+                        <li><a href="{% url 'register' %}" class="text-light">Register</a></li>
+                        <li><a href="{% url 'login' %}" class="text-light">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="text-center">
+            <p>&copy; 2025 @Job Portal. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
